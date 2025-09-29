@@ -299,13 +299,22 @@ func main() {
 
 		// 预热
 		fmt.Println("预热中...")
+		warmup := func(protocol string, config TestConfig, warmupRounds int) {
+			for i := 0; i < warmupRounds; i++ {
+				if protocol == "thrift" {
+					benchmarkThrift(config)
+				} else {
+					benchmarkGRPC(config)
+				}
+			}
+		}
 		warmupConfig := TestConfig{
 			Requests:    100,
 			Concurrent:  10,
 			MessageSize: scenario.config.MessageSize,
 		}
-		benchmarkThrift(warmupConfig)
-		benchmarkGRPC(warmupConfig)
+		warmup("thrift", warmupConfig, 3)
+		warmup("grpc", warmupConfig, 3)
 
 		// 测试 Thrift
 		fmt.Println("测试 Thrift...")
